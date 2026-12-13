@@ -45,7 +45,7 @@ jobs:
             - name: Set up golangci
               uses: step-security/golangci-lint-action@2697867e9c204558ca23d0decdd0039dc21f2b93 # v9.3.0
               with:
-                version: 2.16.0
+                version: 'v2.16.0'
             
             - name: Run Format and Lint Checks
               run: |
