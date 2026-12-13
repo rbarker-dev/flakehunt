@@ -39,6 +39,10 @@ jobs:
                 task-version: '3.50.0'
                 setup-jq: 'true'
             
+            - name: Generate Files
+              run: |
+                task generate
+            
             # Use step-security golangci-lint action (drop-in replacement for golangci/golangci-lint-action)
             # This action is free from step-security for public repositories. If your repository is private,
             # you will need either a step-security subscription or to revert to the original golangci/golangci-lint-action
