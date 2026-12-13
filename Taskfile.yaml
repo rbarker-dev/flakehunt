@@ -14,7 +14,12 @@ tasks:
       - task: vendor
       - task: lint
       - task: build
-  
+  generate:
+    desc: "Generate necessary files"
+    cmds:
+      - cmd: go generate ./internal/version/...
+        silent: true
+        
   vendor:
     desc: "Update Go modules and vendor directory"
     cmds:
@@ -64,10 +69,10 @@ tasks:
     env:
       GOOS: "{{coalesce .GOOS OS}}"
       GOARCH: "{{coalesce .GOARCH ARCH}}"
+    deps:
+      - generate
     cmds:
       - cmd: echo "Building Flakehunt for ${GOOS}/${GOARCH}"
-        silent: true
-      - cmd: go generate ./internal/version/...
         silent: true
       - cmd: go build -o bin/flakehunt-${GOOS}-${GOARCH} -ldflags="{{.LDFLAGS}}" -trimpath ./cmd/flakehunt
         silent: true
@@ -76,18 +81,19 @@ tasks:
 
   test:
     desc: "Test the Flakehunt module"
+    deps:
+      - generate
     cmds:
-      - cmd: echo "Tidying up Go modules"
+      - cmd: echo "Test Task"
         silent: true
-      - cmd: go mod tidy
-        silent: true
-      - cmd: echo "Updating vendor directory"
-        silent: true
-      - cmd: go mod vendor
-        silent: true
+      - cmd: go test -race -cover ./...
+        silent: false
+      
 
   lint:
     desc: "Lint the Flakehunt module"
+    deps:
+      - generate
     cmds:
       - cmd: echo "lint task"
         silent: true
@@ -100,7 +106,7 @@ tasks:
     cmds:
       - cmd: echo "fmt task"
         silent: true
-      - cmd: gofmt -s -w .
+      - cmd: golangci-lint fmt --diff
         silent: true
     
   clean:
@@ -109,6 +115,8 @@ tasks:
       - task: clean:dist
       - task: clean:bin
       - task: clean:test
+      - task: clean:cache
+      - task: clean:generate
     
   clean:dist:
     desc: "Remove all distribution files"
@@ -132,3 +140,9 @@ tasks:
     desc: "Remove all Go build caches"
     cmds:
       - go clean -cache -testcache
+  
+  clean:generate:
+    desc: "Remove all generated files"
+    internal: true
+    cmds:
+      - rm -rvf internal/version/commit.txt

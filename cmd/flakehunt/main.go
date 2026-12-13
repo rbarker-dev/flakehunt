@@ -3,10 +3,10 @@ package main
 
 import (
 	"fmt"
+
+	"github.com/rbarker-dev/flakehunt/internal/version"
 )
 
-const version = "v0.0.1"
-
 func main() {
-	fmt.Printf("Version is: %s", version)
+	fmt.Printf("Version is: %s", version.Tag())
 }
