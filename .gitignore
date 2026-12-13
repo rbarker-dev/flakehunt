@@ -1,1 +1,6 @@
 .env
+/dist/
+/bin/
+*.db
+/.idea/
+internal/version/commit.txt

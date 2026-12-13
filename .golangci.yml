@@ -1,0 +1,26 @@
+# .golangci.yml
+version: "2"
+
+linters:
+  enable:
+    - errcheck   # unhandled errors
+    - govet      # vet checks
+    - staticcheck
+    - gosec      # security issues
+    - revive
+  settings:
+    errcheck:
+      check-type-assertions: true
+      verbose: true
+  exclusions:
+      paths:
+        - 'internal/version/commit.txt'
+        - 'internal/version/embeds.go'
+
+formatters:
+  enable:
+    - gofumpt
+
+run:
+  timeout: 5m
+  tests: true
