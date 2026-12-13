@@ -15,6 +15,7 @@ linters:
   exclusions:
       paths:
         - 'internal/version/commit.txt'
+        - 'internal/version/embeds.go'
 
 formatters:
   enable:
