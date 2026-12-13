@@ -1,0 +1,134 @@
+version: 3
+output: prefixed
+
+vars:
+  ARCH: [amd64, arm64]
+  OS: [linux, darwin, windows]
+  LDFLAGS: "-w -s"
+
+tasks:
+  default:
+    desc: "Clean, lint, and build all Go programs"
+    cmds:
+      - task: clean
+      - task: vendor
+      - task: lint
+      - task: build
+  
+  vendor:
+    desc: "Update Go modules and vendor directory"
+    cmds:
+      - cmd: echo "Tidying up Go modules"
+        silent: true
+      - cmd: go mod tidy
+        silent: true
+      - cmd: echo "Updating vendor directory"
+        silent: true
+      - cmd: go mod vendor
+        silent: true
+
+  build:
+    desc: "Build all Go programs"
+    cmds:
+      - task: build:flakehunt:all
+  
+  build:flakehunt:all:
+    desc: "Build the Flakehunt cli"
+    cmds:
+      - task: build:flakehunt:all:os
+  
+  build:flakehunt:all:os:
+    internal: true
+    desc: "Build the Flakehunt cli for all configured operating systems"
+    cmds:
+      - for:
+          var: OS
+        task: build:flakehunt:all:arch
+        vars:
+          GOOS: "{{.ITEM}}"
+  
+  build:flakehunt:all:arch:
+    internal: true
+    desc: "Build the Flakehunt cli for all configured architectures"
+    cmds:
+      - for:
+          var: ARCH
+        task: build:flakehunt
+        vars:
+          GOOS: "{{.GOOS}}"
+          GOARCH: "{{.ITEM}}"
+          
+  build:flakehunt:
+    internal: true
+    desc: "Build the Flakehunt for Linux with architecture"
+    env:
+      GOOS: "{{coalesce .GOOS OS}}"
+      GOARCH: "{{coalesce .GOARCH ARCH}}"
+    cmds:
+      - cmd: echo "Building Flakehunt for ${GOOS}/${GOARCH}"
+        silent: true
+      - cmd: go generate ./internal/version/...
+        silent: true
+      - cmd: go build -o bin/flakehunt-${GOOS}-${GOARCH} -ldflags="{{.LDFLAGS}}" -trimpath ./cmd/flakehunt
+        silent: true
+      - cmd: chmod +x bin/flakehunt-${GOOS}-${GOARCH}
+        silent: true
+
+  test:
+    desc: "Test the Flakehunt module"
+    cmds:
+      - cmd: echo "Tidying up Go modules"
+        silent: true
+      - cmd: go mod tidy
+        silent: true
+      - cmd: echo "Updating vendor directory"
+        silent: true
+      - cmd: go mod vendor
+        silent: true
+
+  lint:
+    desc: "Lint the Flakehunt module"
+    cmds:
+      - cmd: echo "lint task"
+        silent: true
+      - cmd: golangci-lint run
+        silent: true
+    
+    
+  fmt:
+    desc: "Format the Flakehunt module"
+    cmds:
+      - cmd: echo "fmt task"
+        silent: true
+      - cmd: gofmt -s -w .
+        silent: true
+    
+  clean:
+    desc: "Remove all generated files"
+    cmds:
+      - task: clean:dist
+      - task: clean:bin
+      - task: clean:test
+    
+  clean:dist:
+    desc: "Remove all distribution files"
+    internal: true
+    cmds:
+      - rm -rvf dist
+    
+  clean:bin:
+    desc: "Remove all binary files"
+    internal: true
+    cmds:
+      - rm -rvf bin
+    
+  clean:test:
+    desc: "Remove all test files"
+    internal: true
+    cmds:
+      - rm -vf cover.out
+    
+  clean:cache:
+    desc: "Remove all Go build caches"
+    cmds:
+      - go clean -cache -testcache
