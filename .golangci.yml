@@ -12,6 +12,10 @@ linters:
     errcheck:
       check-type-assertions: true
       verbose: true
+  exclusions:
+      paths:
+        - 'internal/version/commit.txt'
+
 formatters:
   enable:
     - gofumpt
