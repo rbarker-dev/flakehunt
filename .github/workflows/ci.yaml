@@ -1,0 +1,61 @@
+# Workflow for standard CI/CD checks on updates to the flakehunt repo
+name: CI Checks
+
+on:
+    pull_request:
+        types:
+            - opened
+            - synchronize
+            - reopened
+            - assigned
+            - labeled
+            - unlabeled
+            - ready_for_review
+    push:
+        branches:
+            - 'main'
+            - 'release/*'
+
+permissions:
+    contents: read
+
+jobs:
+    
+    run-checks:
+        name: Run Checks [${{ matrix.os }}]
+        strategy:
+            matrix:
+                os: [ubuntu-latest, macos-latest]
+        runs-on: ${{ matrix.os }}
+        steps:
+            - name: Initialize Repository
+              uses: PandasWhoCode/initialize-github-job@74303607c68fe88ff9b7bfc05c40ca948fa04b13 # v1.5.0
+              with:
+                checkout: 'true'
+                checkout-token: ${{ secrets.GITHUB_TOKEN }}
+                setup-go: 'true'
+                go-version: '1.27.5'
+                setup-task: 'true'
+                task-version: '3.50.0'
+                setup-jq: 'true'
+            
+            # Use step-security golangci-lint action (drop-in replacement for golangci/golangci-lint-action)
+            # This action is free from step-security for public repositories. If your repository is private,
+            # you will need either a step-security subscription or to revert to the original golangci/golangci-lint-action
+            - name: Set up golangci
+              uses: step-security/golangci-lint-action@2697867e9c204558ca23d0decdd0039dc21f2b93 # v9.3.0
+              with:
+                version: 2.16.0
+            
+            - name: Run Format and Lint Checks
+              run: |
+                task lint
+                task fmt
+            
+            - name: Run Task Build
+              run: |
+                task build
+
+            - name: Run Task Test
+              run: |
+                task test
