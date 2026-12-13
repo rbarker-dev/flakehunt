@@ -76,7 +76,7 @@ tasks:
         silent: true
       - cmd: go build -o bin/flakehunt-{{.GOOS}}-{{.GOARCH}}{{if eq .GOOS "windows"}}.exe{{end}} -ldflags="{{.LDFLAGS}}" -trimpath ./cmd/flakehunt
         silent: true
-      - cmd: chmod +x bin/flakehunt-${GOOS}-${GOARCH}
+      - cmd: chmod +x bin/flakehunt-${GOOS}-${GOARCH}{{if eq .GOOS "windows"}}.exe{{end}}
         silent: true
 
   test:
